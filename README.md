@@ -2,7 +2,7 @@
 
 **Plataforma SRE pessoal com GitOps, observabilidade e segurança em tempo real com eBPF — construída e operada só com ferramentas gratuitas.**
 
-> **Etapas 0 a 6 concluídas e provadas na prática** (28–29/12/2026): máquina como código, base blindada, Kubernetes com autorrecuperação, GitOps sincronizando do GitHub, painéis vivos, Falco/eBPF alertando comportamento suspeito real e varredura Trivy verde no pipeline. Cada etapa só entrou depois de testada e entendida.
+> **Etapas 0 a 7 concluídas e provadas na prática** (28–29/12/2026): máquina como código, base blindada, Kubernetes com autorrecuperação, GitOps sincronizando do GitHub, painéis vivos, Falco/eBPF alertando comportamento suspeito real e varredura Trivy verde no pipeline. Cada etapa só entrou depois de testada e entendida.
 
 ## O problema
 
@@ -90,7 +90,7 @@ bash scripts/verificar-maquina.sh
 - [x] Etapa 5 — Segurança em tempo real com Falco (eBPF) *(concluída em 29/12/2026: Falco em modo `modern_ebpf`; teste controlado gerou alertas reais de shell dentro de container e leitura do arquivo de senhas `/etc/shadow`; snapshot `etapa-5-ebpf`)*
 - [x] Etapa 6 — Pipeline seguro com Trivy no GitHub Actions *(concluída em 29/12/2026: workflow "Segurança (Trivy)" verde nos dois jobs — vulnerabilidades do repositório e configuração dos manifestos — depois de corrigir a versão da action para `v0.36.0` a partir da leitura do log)*
 - [x] Etapa 7 — Documentação *(concluída em 29/12/2026: README/PLANO atualizados com o que foi provado em cada etapa e [diário de bordo](docs/diario-de-bordo.md) com os tropeços reais e correções)*
-- [ ] Vídeo de demonstração e vitrine *(próximo passo: gravar até 2 minutos mostrando `vagrant up`, Grafana, GitOps mudando réplicas e Falco alertando; publicar no LinkedIn)*
+- [x] Vídeo de demonstração e vitrine *(concluído em 29/12/2026: demonstração de 1 minuto publicada e destacada no LinkedIn, linkada na seção Prova visual acima)*
 - [ ] Levar para a máquina real *(depois do vídeo: repetir o caminho validado na VM no Linux real, com sudo pedindo senha forte e SSH endurecido para a rede de verdade)*
 
 Detalhes de cada etapa, testes e critérios de pronto: [PLANO.md](PLANO.md).
