@@ -1,0 +1,66 @@
+# Etapa 6 — Varredura de segurança com Trivy (GitHub Actions)
+#
+# É a inspeção antes de sair da garagem: toda vez que algo muda no
+# repositório (e uma vez por semana, mesmo sem mudança), o Trivy
+# procura vulnerabilidades conhecidas e configurações perigosas.
+# Custo: zero — roda na infraestrutura gratuita do GitHub Actions.
+#
+# Por enquanto o pipeline NÃO falha quando encontra problema
+# (exit-code: "0"): primeiro aprendemos a ler o relatório.
+# Depois, com o repositório limpo, endurecemos para exit-code: "1"
+# e aí nada entra sem passar na inspeção.
+
+name: Segurança (Trivy)
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Toda segunda-feira às 06:00 UTC (03:00 em São Paulo)
+    - cron: "0 6 * * 1"
+
+# Permissões mínimas: o workflow só lê o repositório, não escreve nada.
+permissions:
+  contents: read
+
+jobs:
+  # Varre os arquivos do repositório atrás de vulnerabilidades
+  # conhecidas (dependências, imagens citadas, segredos expostos).
+  varredura-repositorio:
+    name: Trivy — vulnerabilidades do repositório
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v4
+
+      - name: Varrer com o Trivy (fs)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: table
+          severity: HIGH,CRITICAL
+          # Não falha o pipeline por enquanto; endurecer depois
+          # para "1" quando o relatório estiver limpo.
+          exit-code: "0"
+
+  # Confere os manifestos Kubernetes em gitops/ atrás de
+  # configuração perigosa (container como root, sem limites etc.).
+  varredura-configuracao:
+    name: Trivy — configuração dos manifestos
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v4
+
+      - name: Varrer com o Trivy (config)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: gitops
+          format: table
+          severity: HIGH,CRITICAL
+          # Não falha o pipeline por enquanto; endurecer depois
+          # para "1" quando o relatório estiver limpo.
+          exit-code: "0"
