@@ -2,7 +2,7 @@
 
 **Plataforma SRE pessoal com GitOps, observabilidade e segurança em tempo real com eBPF — construída e operada só com ferramentas gratuitas.**
 
-> Projeto em construção, etapa por etapa. Cada etapa só entra depois de testada e entendida.
+> **Etapas 0 a 6 concluídas e provadas na prática** (28–29/12/2026): máquina como código, base blindada, Kubernetes com autorrecuperação, GitOps sincronizando do GitHub, painéis vivos, Falco/eBPF alertando comportamento suspeito real e varredura Trivy verde no pipeline. Cada etapa só entrou depois de testada e entendida.
 
 ## O problema
 
@@ -23,7 +23,7 @@ flowchart TD
     K3S --> PROM[Prometheus<br/>métricas]
     PROM --> GRAF[Grafana<br/>painéis e alertas]
     FALCO[Falco + eBPF<br/>segurança em tempo real] -->|observa o kernel| K3S
-    GH -->|a cada push| CI[GitHub Actions<br/>Trivy + gitleaks]
+    GH -->|a cada push| CI[GitHub Actions<br/>Trivy]
     BASE[Linux endurecido<br/>SSH por chave, firewall,<br/>atualização automática] --- K3S
 ```
 
@@ -35,7 +35,7 @@ Em texto simples:
 3. **GitOps:** Argo CD lê este repositório e aplica automaticamente o que estiver declarado aqui. Nada é alterado na mão no servidor.
 4. **Observabilidade:** Prometheus coleta métricas e o Grafana mostra painéis e dispara alertas.
 5. **Segurança em tempo real:** Falco, usando eBPF, observa o kernel e alerta comportamento suspeito (por exemplo, container tentando ler arquivo de senhas).
-6. **Pipeline seguro:** GitHub Actions varre cada mudança com Trivy (vulnerabilidades conhecidas) e gitleaks (segredos vazados) antes de ela valer.
+6. **Pipeline seguro:** GitHub Actions varre cada mudança com Trivy (vulnerabilidades conhecidas e configuração perigosa dos manifestos) a cada mudança.
 
 ## Tecnologias
 
@@ -48,7 +48,7 @@ Em texto simples:
 | Métricas | Prometheus | coletar saúde do sistema e dos serviços |
 | Painéis | Grafana | visualizar e alertar |
 | Segurança runtime | Falco + eBPF | detectar comportamento suspeito em tempo real |
-| CI/CD seguro | GitHub Actions + Trivy + gitleaks | varrer vulnerabilidade e segredo a cada push |
+| CI/CD seguro | GitHub Actions + Trivy | varrer vulnerabilidade e configuração a cada push |
 
 Todas gratuitas e de código aberto. Custo mensal: **zero**.
 
@@ -77,14 +77,17 @@ bash scripts/verificar-maquina.sh
 - [x] Etapa 0 — Máquina como código com Vagrant *(concluída em 28/12/2026: VM `sentinela-linux` de pé, Debian 12, 4 GB, snapshot `etapa-0-pronta`)*
 - [x] Etapa 1 — Base Linux endurecida *(concluída em 28/12/2026: firewall ativo só com SSH, fail2ban, atualizações automáticas e SSH só com chave, testado em segunda janela; snapshot `etapa-1-blindada`)*
 - [x] Etapa 2 — Containers e k3s *(concluída em 29/12/2026: nó `Ready`, serviço `site-teste` (nginx) no ar e autorrecuperação testada apagando o Pod)*
-- [ ] Etapa 3 — GitOps com Argo CD
-- [ ] Etapa 4 — Observabilidade com Prometheus e Grafana
-- [ ] Etapa 5 — Segurança em tempo real com Falco (eBPF)
-- [ ] Etapa 6 — Pipeline seguro com Trivy no GitHub Actions
-- [ ] Etapa 7 — Documentação, vídeo de demonstração e vitrine
+- [x] Etapa 3 — GitOps com Argo CD *(concluída em 29/12/2026: Application `Synced`/`Healthy`; mudar as réplicas do `site-teste` de 1 para 2 no GitHub fez o segundo container nascer sozinho, sem nenhum comando manual; snapshot `etapa-3-gitops`)*
+- [x] Etapa 4 — Observabilidade com Prometheus e Grafana *(concluída em 29/12/2026: stack instalada via Helm, painéis vivos de CPU/memória/rede acessíveis em `http://192.168.56.10:30300`; snapshot `etapa-4-paineis`)*
+- [x] Etapa 5 — Segurança em tempo real com Falco (eBPF) *(concluída em 29/12/2026: Falco em modo `modern_ebpf`; teste controlado gerou alertas reais de shell dentro de container e leitura do arquivo de senhas `/etc/shadow`; snapshot `etapa-5-ebpf`)*
+- [x] Etapa 6 — Pipeline seguro com Trivy no GitHub Actions *(concluída em 29/12/2026: workflow "Segurança (Trivy)" verde nos dois jobs — vulnerabilidades do repositório e configuração dos manifestos — depois de corrigir a versão da action para `v0.36.0` a partir da leitura do log)*
+- [x] Etapa 7 — Documentação *(concluída em 29/12/2026: README/PLANO atualizados com o que foi provado em cada etapa e [diário de bordo](docs/diario-de-bordo.md) com os tropeços reais e correções)*
+- [ ] Vídeo de demonstração e vitrine *(próximo passo: gravar até 2 minutos mostrando `vagrant up`, Grafana, GitOps mudando réplicas e Falco alertando; publicar no LinkedIn)*
+- [ ] Levar para a máquina real *(depois do vídeo: repetir o caminho validado na VM no Linux real, com sudo pedindo senha forte e SSH endurecido para a rede de verdade)*
 
 Detalhes de cada etapa, testes e critérios de pronto: [PLANO.md](PLANO.md).
 Arquitetura e decisões: [docs/arquitetura.md](docs/arquitetura.md) e [docs/decisoes.md](docs/decisoes.md).
+Tropeços reais, leitura de log e correções: [docs/diario-de-bordo.md](docs/diario-de-bordo.md).
 
 ## Sobre a construção deste projeto
 

@@ -128,7 +128,9 @@ vagrant destroy                     # apaga a VM (o código fica no Git)
 
 ---
 
-## Etapa 3 — GitOps com Argo CD
+## Etapa 3 — GitOps com Argo CD ✅ concluída em 29/12/2026
+
+> **Status:** Argo CD instalado no k3s e Application do `site-teste` em `Synced`/`Healthy`, apontando para este repositório (`gitops/apps/site-teste`). Prova feita: mudar `replicas` de 1 para 2 no GitHub fez o segundo container nascer sozinho em poucos minutos, sem nenhum comando manual no cluster. Snapshot `etapa-3-gitops` tirado.
 
 **Objetivo:** o GitHub vira a fonte da verdade — mudou no repositório, a plataforma se atualiza sozinha.
 
@@ -150,7 +152,9 @@ vagrant destroy                     # apaga a VM (o código fica no Git)
 
 ---
 
-## Etapa 4 — Observabilidade: Prometheus e Grafana
+## Etapa 4 — Observabilidade: Prometheus e Grafana ✅ concluída em 29/12/2026
+
+> **Status:** stack `kube-prometheus-stack` instalada via Helm no namespace `monitoramento` (Prometheus, Grafana, Alertmanager e exporters em `Running`). Grafana acessível pelo navegador do hospedeiro em `http://192.168.56.10:30300`, com painéis vivos de CPU, memória e rede da plataforma inteira. Snapshot `etapa-4-paineis` tirado.
 
 **Objetivo:** enxergar a saúde da plataforma em painéis, com alertas.
 
@@ -172,7 +176,9 @@ vagrant destroy                     # apaga a VM (o código fica no Git)
 
 ---
 
-## Etapa 5 — Segurança em tempo real com Falco (eBPF)
+## Etapa 5 — Segurança em tempo real com Falco (eBPF) ✅ concluída em 29/12/2026
+
+> **Status:** Falco instalado via Helm em modo `modern_ebpf`, pod em `Running`. Teste controlado (`kubectl exec` abrindo shell no `site-teste` e lendo `/etc/shadow`) gerou alertas reais no log: shell dentro de container e leitura de arquivo sensível, com container, pod e horário. Snapshot `etapa-5-ebpf` tirado.
 
 **Objetivo:** um vigia dentro do Linux que percebe comportamento suspeito na hora — a peça mais rara e valorizada do projeto.
 
@@ -194,7 +200,9 @@ vagrant destroy                     # apaga a VM (o código fica no Git)
 
 ---
 
-## Etapa 6 — Pipeline seguro: Trivy no GitHub Actions
+## Etapa 6 — Pipeline seguro: Trivy no GitHub Actions ✅ concluída em 29/12/2026
+
+> **Status:** workflow "Segurança (Trivy)" ativo a cada push na `main`, pull request e semanalmente, com dois jobs verdes: varredura de vulnerabilidades do repositório e de configuração dos manifestos em `gitops/`. A primeira execução falhou por versão da action escrita sem o "v" (`0.28.0`); corrigido para `v0.36.0` a partir da leitura do log e das Releases oficiais. Verde nesta fase significa "inspeção rodou até o fim" (`exit-code: 0`); endurecer para reprovar em achado grave é passo futuro.
 
 **Objetivo:** cada mudança no repositório é verificada automaticamente antes de entrar — DevSecOps na prática.
 
@@ -202,7 +210,7 @@ vagrant destroy                     # apaga a VM (o código fica no Git)
 
 - GitHub Actions rodando a cada push.
 - Trivy varrendo imagens e arquivos em busca de vulnerabilidades conhecidas.
-- Verificação de segredo vazado no código (gitleaks).
+- Verificação de segredo vazado no código (gitleaks) — item futuro; a varredura ativa hoje é a do Trivy.
 - Selo de status no README mostrando pipeline verde.
 
 **O que o Marcos aprende:** o que é CI/CD, o que é vulnerabilidade conhecida (CVE), por que varrer antes de publicar.
@@ -216,7 +224,9 @@ vagrant destroy                     # apaga a VM (o código fica no Git)
 
 ---
 
-## Etapa 7 — Documentação, vídeo e vitrine
+## Etapa 7 — Documentação, vídeo e vitrine ✅ documentação concluída em 29/12/2026
+
+> **Status:** README e este plano atualizados com o que foi provado em cada etapa; diário de bordo criado em `docs/diario-de-bordo.md` com os tropeços reais e correções. Restam o vídeo de demonstração (roteiro pronto no guia de estudo pessoal) e a publicação no LinkedIn.
 
 **Objetivo:** transformar o projeto em prova visível para recrutador.
 
@@ -239,3 +249,11 @@ vagrant destroy                     # apaga a VM (o código fica no Git)
 ## Ordem e ritmo sugeridos
 
 Uma etapa por vez, sem pressa de empilhar ferramenta. Cada etapa termina com teste feito e explicação do Marcos com as próprias palavras — é isso que vira resposta de entrevista. Se uma etapa travar, a gente volta um passo, entende e segue; snapshot da VM antes de cada etapa grande.
+
+---
+
+## Próximos passos (depois da Etapa 7)
+
+1. **Vídeo de demonstração** de até 2 minutos: `vagrant up`, painéis do Grafana, mudança de réplicas no GitHub aplicando sozinha via Argo CD e alerta do Falco em teste controlado. Publicar no LinkedIn e destacar no perfil.
+2. **Levar para a máquina real:** repetir na máquina Linux real o caminho validado na VM, seguindo os mesmos checklists, com sudo pedindo senha forte, senha do Grafana trocada e SSH endurecido para a rede de verdade. O `Vagrantfile` continua como laboratório descartável.
+3. **Endurecer o pipeline:** quando os achados do Trivy estiverem sob controle, trocar `exit-code: 0` para reprovar em vulnerabilidade grave e adicionar varredura de segredos.
