@@ -1,5 +1,5 @@
 # Site de teste do Sentinela Linux.
-# Esta é a "declaração": queremos 1 cópia do site rodando, sempre.
+# Esta é a "declaração": queremos 2 cópias do site rodando, sempre.
 # Se o container morrer, a plataforma recria sozinha (autorrecuperação).
 apiVersion: apps/v1
 kind: Deployment
@@ -8,7 +8,7 @@ metadata:
   labels:
     app: site-teste
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: site-teste
