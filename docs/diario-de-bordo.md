@@ -76,3 +76,20 @@ Error: Unable to resolve action `aquasecurity/trivy-action@0.28.0`, unable to fi
 ## Resumo da noite
 
 Sete etapas, vários tropeços, nenhum deles fatal — porque cada um foi lido, entendido e corrigido, com snapshot guardando cada marco. É exatamente esse ciclo que empresa procura: não quem nunca erra, mas quem sabe ler o erro e ir atrás da correção.
+
+## 8. Pós-Etapa 7 — rotação da senha do Grafana e as perguntas de dono
+
+Depois de publicar o projeto, veio a pergunta certa: *"trocamos a senha?"* A senha inicial do Grafana era de laboratório e tinha passado pela conversa, então foi rotacionada — trocada por uma senha só do dono, que não vai para conversa, código, guia nem GitHub. O usuário `admin` foi mantido de propósito: é o padrão esperado, e a segurança está na senha forte, não em esconder o nome do usuário.
+
+**SSH não ganhou senha.** Ele aceita só chave, que é mais forte que senha; adicionar senha enfraqueceria a blindagem da Etapa 1. Chave e nada de senha, como empresa séria faz.
+
+**Tropeço da troca:** o primeiro `helm upgrade` retornou `Kubernetes cluster unreachable: Get "http://localhost:8080/version": connection refused`. Causa: faltou o `export KUBECONFIG=/etc/rancher/k3s/k3s.yaml` naquela sessão do SSH — o `export` vale só enquanto a janela está aberta. Correção: exportar primeiro e rodar o upgrade na mesma janela, dentro da VM, com `--reuse-values` para mudar só a senha.
+
+**Lições registradas das perguntas seguintes:**
+
+- Trocar a senha do Grafana não impede ninguém de ver o projeto no GitHub: o GitHub é a vitrine pública (sem senha do painel); o Grafana é a sala de controle local, na rede privada da VM.
+- O endereço `http://192.168.56.10:30300` foi definido por nós: o IP está no `Vagrantfile` e a porta NodePort foi escolhida na instalação. Num projeto novo, escolhe-se um IP final diferente e uma porta livre, libera-se no firewall e anota-se no README.
+- Definido é melhor que automático: sem definir, VirtualBox e Kubernetes sorteiam endereço/porta, que podem mudar. Profissional fixa para ser previsível e documentável.
+- A VM, em rede privada, não é acessível por SSH de fora — e isso é segurança. Mostrar o projeto é GitHub/LinkedIn/vídeo; rodar em outra máquina é clonar e `vagrant up`, recriando igual; acesso remoto real, um dia, é rede privada segura (ex.: Tailscale) com SSH só por chave, nunca a porta 22 aberta para a internet.
+
+> Laboratório fica fechado em casa; o que viaja é o código.
