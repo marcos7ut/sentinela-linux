@@ -1,0 +1,22 @@
+# Application do Argo CD: a ordem permanente para o vigia.
+# "Leia este repositório, na pasta do site-teste, e mantenha a
+#  plataforma igual ao que está declarado lá — sempre."
+# Aplica-se uma única vez na máquina; depois, quem manda é o GitHub.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: site-teste
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/marcos7ut/sentinela-linux
+    targetRevision: main
+    path: gitops/apps/site-teste
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true      # apagou do GitHub, apaga da plataforma
+      selfHeal: true   # mexeram na mão na plataforma, ele desfaz e volta ao GitHub
