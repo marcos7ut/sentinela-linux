@@ -58,6 +58,8 @@ Todas gratuitas e de código aberto. Custo mensal: **zero**.
 
 *Painel do Grafana ao vivo na VM do projeto (dashboard Kubernetes / Compute Resources / Cluster): CPU em 11,5%, memória em 80,2% e os namespaces `argocd`, `falco` e `monitoramento` sob observação do Prometheus. O painel roda só na rede privada do laboratório; esta imagem é o registro dele funcionando.*
 
+▶️ [Assista à demonstração (1 min)](https://www.linkedin.com/feed/update/urn:li:activity:7543760925300981760/) — entrada na máquina por SSH, painel do Grafana e GitOps ao vivo: as réplicas mudam de 2 para 3 no GitHub e o terceiro pod nasce sozinho.
+
 ## Como rodar
 
 > Em construção, etapa por etapa. A porta de entrada já funciona: a máquina do projeto sobe com um comando.
